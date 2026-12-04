@@ -47,19 +47,19 @@
     },
     {
       "slug": "lawaih",
-      "id": "app.lawaih.streaming",
+      "id": "com.zainaxes.lawaih",
       "name": "Lawaih",
       "tagline": "100% free, zero-login Islamic audio & video streaming (Quran, Naat, Nasheed, Sunni Bayans).",
-      "description": "Lawaih is a free, ad-free, zero-login Islamic audio and video streaming platform featuring Quran Tilawat, Naat Sharif, Hamd, Vocals-Only Nasheeds, Manqabat, Morning & Evening Azkar, and verified Ahl-us-Sunnah wal-Jama'ah Bayans.\n\nIncludes offline downloads (64kbps, 320kbps, 480p, 720p), Sleep Timer, Playback Speed, A-B Loop, Audio/Video switching, and local JSON library backup.",
+      "description": "Lawaih is a free, ad-free, zero-login Islamic audio and video streaming platform featuring Quran Tilawat, Naat Sharif, Hamd, Vocals-Only Nasheeds, Manqabat, Morning & Evening Azkar, Sunni Kutub, and verified Ahl-us-Sunnah wal-Jama'ah Bayans.\n\nIncludes offline downloads (64kbps, 320kbps, 480p, 720p), Salah Times & Qibla Compass, Digital Tasbih, Hijri Calendar, Sleep Timer, Playback Speed, A-B Loop, Audio/Video switching, and local JSON library backup.",
       "category": "Audio & Faith",
       "developer": "ZainAxes",
-      "website": "https://lawaih.help-zyd.workers.dev",
+      "website": "https://lawaih.zainaxes.com",
       "icon": "/assets/apps/lawaih/icon.png",
       "featured": true,
       "highlights": [
         "100% free, zero login, zero ads, zero musical instruments",
         "Verified Ahl-us-Sunnah wal-Jama'ah scholarship & remote governance",
-        "Offline downloads (64k/320k MP3 & 480p/720p MP4) + A-B Loop & Sleep Timer"
+        "Offline audio/video + Salah & Qibla, Tasbih, Hijri, A-B Loop & Sunni Kutub"
       ],
       "platforms": {
         "web": {
@@ -68,7 +68,7 @@
           "versionName": "1.0.0",
           "minSupportedVersionCode": 1,
           "minOs": "Any Modern Browser",
-          "downloadUrl": "https://lawaih.help-zyd.workers.dev",
+          "downloadUrl": "https://lawaih.zainaxes.com",
           "releasedAt": "2026-12-04",
           "releaseNotes": "Initial Web release hosted on Cloudflare Workers + R2."
         },
@@ -77,10 +77,12 @@
           "versionCode": 1,
           "versionName": "1.0.0",
           "minSupportedVersionCode": 1,
-          "minOs": "Android 8.0+",
+          "minOs": "Android 7.0+ (API 24+)",
           "downloadUrl": "https://github.com/zainaxes/axes-store/releases/download/lawaih-v1.0.0/lawaih-v1.0.0.apk",
+          "sizeBytes": 130490280,
+          "sha256": "6cb223837114f9efa715cccfb0d230c0eda55be80a23681cd2a95d5b77635ee3",
           "releasedAt": "2026-12-04",
-          "releaseNotes": "Initial Android release with offline SQLite storage, background playback, and R2 remote updates.",
+          "releaseNotes": "Signed Android release with offline SQLite storage, background playback (expo-audio/expo-video), Salah/Qibla/Tasbih/Hijri utilities, and R2 remote updates.",
           "changelog": [
             {
               "versionName": "1.0.0",
