@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Axes Store — Apps &amp; Tools by ZainAxes</title>
-  <meta name="description" content="Official app store for ZainAxes apps and tools across Android, Linux, Windows, macOS, iOS, and Web." />
+  <title>Axes Store</title>
+  <meta name="description" content="Apps and tools made by ZainAxes." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -13,58 +13,54 @@
 <body>
   <header class="topbar">
     <div class="container topbar-inner">
-      <a href="/" class="brand" aria-label="Axes Store Home">
+      <a href="/" class="brand" aria-label="Axes Store">
         <span class="brand-mark" aria-hidden="true">A</span>
-        <span class="brand-text">
-          <strong>Axes Store</strong>
-          <span>by ZainAxes</span>
-        </span>
+        <span class="brand-name">Axes Store</span>
       </a>
 
       <div class="search-wrap">
-        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="11" cy="11" r="8"></circle>
           <path d="m21 21-4.3-4.3"></path>
         </svg>
-        <input id="searchInput" type="search" placeholder="Search apps, tools, or package IDs..." aria-label="Search apps" />
+        <input id="searchInput" type="search" placeholder="Search apps" aria-label="Search apps" />
       </div>
 
-      <div class="topbar-actions">
-        <a href="/api/catalog" class="btn btn-ghost btn-sm" target="_blank" rel="noopener">JSON API</a>
-        <button id="themeToggle" class="btn btn-ghost btn-sm" type="button" aria-label="Toggle theme">Theme</button>
-      </div>
+      <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle dark mode">Dark</button>
     </div>
   </header>
 
   <main class="container main-content">
-    <section id="featuredSection" class="featured-banner" hidden></section>
+    <section class="store-intro">
+      <h1>Apps &amp; Tools</h1>
+      <p>Software by ZainAxes for Android, desktop, and the web.</p>
+    </section>
 
-    <section class="filter-bar" aria-label="Platform filters">
-      <div class="chips" id="platformChips" role="tablist" aria-label="Filter by platform">
+    <section class="filter-bar" aria-label="Filter by platform">
+      <div class="chips" id="platformChips" role="tablist">
         <button class="chip active" data-platform="all" role="tab" aria-selected="true">All</button>
         <button class="chip" data-platform="android" role="tab" aria-selected="false">Android</button>
         <button class="chip" data-platform="linux" role="tab" aria-selected="false">Linux</button>
         <button class="chip" data-platform="windows" role="tab" aria-selected="false">Windows</button>
         <button class="chip" data-platform="macos" role="tab" aria-selected="false">macOS</button>
         <button class="chip" data-platform="ios" role="tab" aria-selected="false">iOS</button>
-        <button class="chip" data-platform="web" role="tab" aria-selected="false">Web Tools</button>
+        <button class="chip" data-platform="web" role="tab" aria-selected="false">Web</button>
       </div>
-      <div class="result-count" id="resultCount">Loading catalog...</div>
+      <span class="result-count" id="resultCount"></span>
     </section>
 
-    <section aria-label="Applications">
-      <div id="appGrid" class="app-grid"></div>
+    <section aria-label="App list">
+      <div id="appGrid" class="app-list"></div>
       <div id="emptyState" class="empty-state" hidden>
-        <h3>No apps found</h3>
-        <p>No apps match your current filter or search query.</p>
+        <p>No apps match that filter.</p>
       </div>
     </section>
   </main>
 
   <footer class="footer">
     <div class="container footer-inner">
-      <p><strong>Axes Store</strong> · Direct releases &amp; SHA-256 verified downloads from ZainAxes</p>
-      <p class="mono">Update API: <code>/api/check-update?id=&lt;package_id&gt;&amp;versionCode=&lt;code&gt;</code></p>
+      <span>ZainAxes</span>
+      <a href="/api/catalog" target="_blank" rel="noopener">Catalog Feed</a>
     </div>
   </footer>
 

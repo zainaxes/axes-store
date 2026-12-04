@@ -4,11 +4,11 @@ const PLATFORM_LABELS = {
   windows: 'Windows',
   macos: 'macOS',
   ios: 'iOS',
-  web: 'Web Tool',
+  web: 'Web',
 };
 
 function formatBytes(bytes) {
-  if (!bytes || Number.isNaN(bytes)) return 'N/A';
+  if (!bytes || Number.isNaN(bytes)) return '';
   const mb = bytes / (1024 * 1024);
   if (mb >= 1024) return `${(mb / 1024).toFixed(2)} GB`;
   return `${mb.toFixed(1)} MB`;
@@ -23,16 +23,18 @@ function escapeHtml(str = '') {
 }
 
 function initTheme() {
-  const saved = localStorage.getItem('axes_store_theme');
-  if (saved === 'dark' || saved === 'light') {
-    document.documentElement.setAttribute('data-theme', saved);
-  }
   const btn = document.getElementById('themeToggle');
+  const apply = (theme) => {
+    document.documentElement.setAttribute('data-theme', theme);
+    if (btn) btn.textContent = theme === 'dark' ? 'Light' : 'Dark';
+  };
+  const saved = localStorage.getItem('axes_store_theme');
+  if (saved === 'dark' || saved === 'light') apply(saved);
+
   if (btn) {
     btn.addEventListener('click', () => {
-      const current = document.documentElement.getAttribute('data-theme');
-      const next = current === 'dark' ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', next);
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      apply(next);
       localStorage.setItem('axes_store_theme', next);
     });
   }
@@ -40,7 +42,7 @@ function initTheme() {
 
 async function fetchCatalog() {
   const res = await fetch('/api/catalog');
-  if (!res.ok) throw new Error('Failed to load catalog');
+  if (!res.ok) throw new Error('Could not load apps.');
   return res.json();
 }
 
@@ -50,81 +52,55 @@ function getPrimaryPlatform(app) {
 }
 
 function renderHome(catalog) {
-  const grid = document.getElementById('appGrid');
+  const list = document.getElementById('appGrid');
   const empty = document.getElementById('emptyState');
   const countEl = document.getElementById('resultCount');
-  const featuredEl = document.getElementById('featuredSection');
   const searchInput = document.getElementById('searchInput');
   const chips = document.querySelectorAll('#platformChips .chip');
 
   let activePlatform = 'all';
   let searchQuery = '';
 
-  const featuredApp = catalog.apps.find((a) => a.featured) || catalog.apps[0];
-  if (featuredApp && featuredEl) {
-    const primaryKey = getPrimaryPlatform(featuredApp);
-    const primary = featuredApp.platforms[primaryKey];
-    featuredEl.hidden = false;
-    featuredEl.innerHTML = `
-      <div class="featured-left">
-        <img class="featured-icon" src="${escapeHtml(featuredApp.icon)}" alt="${escapeHtml(featuredApp.name)} icon" />
-        <div>
-          <div class="featured-eyebrow">Featured Release · ${escapeHtml(featuredApp.category)}</div>
-          <h1>${escapeHtml(featuredApp.name)}</h1>
-          <p>${escapeHtml(featuredApp.tagline)}</p>
-        </div>
-      </div>
-      <div class="featured-actions">
-        <a class="btn btn-primary" href="/app/${encodeURIComponent(featuredApp.slug)}">Open App Page</a>
-        ${primary ? `<a class="btn btn-secondary" href="/api/download/${encodeURIComponent(featuredApp.slug)}/${encodeURIComponent(primaryKey)}">Download v${escapeHtml(primary.versionName)}</a>` : ''}
-      </div>
-    `;
-  }
-
   function applyFilters() {
     const q = searchQuery.trim().toLowerCase();
     const filtered = catalog.apps.filter((app) => {
-      const platformKeys = Object.keys(app.platforms || {});
-      const matchesPlatform = activePlatform === 'all' || platformKeys.includes(activePlatform);
+      const keys = Object.keys(app.platforms || {});
+      const matchesPlatform = activePlatform === 'all' || keys.includes(activePlatform);
       const matchesSearch =
         !q ||
         app.name.toLowerCase().includes(q) ||
         app.tagline.toLowerCase().includes(q) ||
-        app.id.toLowerCase().includes(q) ||
         app.category.toLowerCase().includes(q);
       return matchesPlatform && matchesSearch;
     });
 
-    countEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'app' : 'apps'} available`;
+    countEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'app' : 'apps'}`;
     empty.hidden = filtered.length > 0;
 
-    grid.innerHTML = filtered
+    list.innerHTML = filtered
       .map((app) => {
         const keys = Object.keys(app.platforms || {});
-        const primaryKey = activePlatform !== 'all' && app.platforms[activePlatform]
+        const pKey = activePlatform !== 'all' && app.platforms[activePlatform]
           ? activePlatform
           : getPrimaryPlatform(app);
-        const primary = app.platforms[primaryKey];
+        const rel = app.platforms[pKey];
+        const platformNames = keys.map((k) => PLATFORM_LABELS[k] || k).join(', ');
+        const sizeText = rel?.sizeBytes ? ` · ${formatBytes(rel.sizeBytes)}` : '';
 
         return `
-          <article class="app-card">
-            <a href="/app/${encodeURIComponent(app.slug)}" class="app-card-head">
-              <img class="app-icon" src="${escapeHtml(app.icon)}" alt="${escapeHtml(app.name)} icon" />
-              <div>
-                <h2 class="app-card-title">${escapeHtml(app.name)}</h2>
-                <div class="app-card-meta">${escapeHtml(app.developer)} · ${escapeHtml(app.category)}</div>
+          <div class="app-row">
+            <a href="/app/${encodeURIComponent(app.slug)}" class="app-row-link">
+              <img class="app-icon" src="${escapeHtml(app.icon)}" alt="${escapeHtml(app.name)}" />
+              <div class="app-row-info">
+                <h2 class="app-row-title">${escapeHtml(app.name)}</h2>
+                <p class="app-row-desc">${escapeHtml(app.tagline)}</p>
+                <div class="app-row-meta">${escapeHtml(platformNames)}${rel ? ` · v${escapeHtml(rel.versionName)}${sizeText}` : ''}</div>
               </div>
             </a>
-            <p class="app-card-desc">${escapeHtml(app.tagline)}</p>
-            <div class="badges">
-              ${keys.map((k) => `<span class="badge">${escapeHtml(PLATFORM_LABELS[k] || k)}</span>`).join('')}
-              ${primary ? `<span class="badge badge-ok">v${escapeHtml(primary.versionName)} · ${formatBytes(primary.sizeBytes)}</span>` : ''}
+            <div class="app-row-actions">
+              ${rel ? `<a class="btn btn-primary btn-sm" href="/api/download/${encodeURIComponent(app.slug)}/${encodeURIComponent(pKey)}">Download</a>` : ''}
             </div>
-            <div class="app-card-foot">
-              <a class="btn btn-ghost btn-sm" href="/app/${encodeURIComponent(app.slug)}">View Details</a>
-              ${primary ? `<a class="btn btn-primary btn-sm" href="/api/download/${encodeURIComponent(app.slug)}/${encodeURIComponent(primaryKey)}">Install</a>` : ''}
-            </div>
-          </article>
+          </div>
         `;
       })
       .join('');
@@ -159,13 +135,13 @@ async function renderAppDetail() {
   const slug = match ? decodeURIComponent(match[1]) : new URLSearchParams(window.location.search).get('slug');
 
   if (!slug) {
-    root.innerHTML = `<div class="empty-state"><h2>App not specified</h2><p><a href="/">Return to Axes Store</a></p></div>`;
+    root.innerHTML = `<div class="empty-state">App not found. <a href="/">Back to store</a></div>`;
     return;
   }
 
   const res = await fetch(`/api/apps/${encodeURIComponent(slug)}`);
   if (!res.ok) {
-    root.innerHTML = `<div class="empty-state"><h2>App not found</h2><p>Could not find "${escapeHtml(slug)}".</p><p><a class="btn btn-primary btn-sm" href="/">Back to Store</a></p></div>`;
+    root.innerHTML = `<div class="empty-state">App not found. <a href="/">Back to store</a></div>`;
     return;
   }
 
@@ -174,103 +150,70 @@ async function renderAppDetail() {
   let selectedPlatform = getPrimaryPlatform(app);
 
   function draw() {
-    const release = app.platforms[selectedPlatform];
-    const updateEndpoint = `${window.location.origin}/api/check-update?id=${encodeURIComponent(app.id)}&platform=${encodeURIComponent(selectedPlatform)}&versionCode=1`;
+    const rel = app.platforms[selectedPlatform];
+    const sizeStr = formatBytes(rel.sizeBytes);
 
     root.innerHTML = `
-      <a href="/" class="breadcrumb">← Back to Axes Store</a>
+      <a href="/" class="back-link">All Apps</a>
 
-      <section class="detail-hero">
-        <div class="detail-hero-left">
-          <img class="detail-icon" src="${escapeHtml(app.icon)}" alt="${escapeHtml(app.name)} icon" />
+      <section class="detail-header">
+        <div class="detail-header-left">
+          <img class="detail-icon" src="${escapeHtml(app.icon)}" alt="${escapeHtml(app.name)}" />
           <div>
             <h1 class="detail-title">${escapeHtml(app.name)}</h1>
-            <div class="detail-sub">${escapeHtml(app.developer)} · ${escapeHtml(app.category)} · <span class="mono">${escapeHtml(app.id)}</span></div>
-            <div class="badges">
-              ${platformKeys.map((k) => `<button type="button" class="chip ${k === selectedPlatform ? 'active' : ''}" data-select-platform="${escapeHtml(k)}">${escapeHtml(PLATFORM_LABELS[k] || k)}</button>`).join('')}
-            </div>
+            <p class="detail-sub">${escapeHtml(app.developer)} · ${escapeHtml(app.category)}</p>
+            ${platformKeys.length > 1 ? `
+              <div class="platform-tabs">
+                ${platformKeys.map((k) => `<button type="button" class="chip ${k === selectedPlatform ? 'active' : ''}" data-select-platform="${escapeHtml(k)}">${escapeHtml(PLATFORM_LABELS[k] || k)}</button>`).join('')}
+              </div>
+            ` : ''}
           </div>
         </div>
 
-        <div class="detail-cta">
+        <div class="detail-download">
           <a class="btn btn-primary" href="/api/download/${encodeURIComponent(app.slug)}/${encodeURIComponent(selectedPlatform)}">
-            Download ${escapeHtml(release.label || PLATFORM_LABELS[selectedPlatform] || selectedPlatform)}
+            Download ${escapeHtml(rel.label || PLATFORM_LABELS[selectedPlatform] || '')}${sizeStr ? ` (${sizeStr})` : ''}
           </a>
-          <span class="badge badge-ok">v${escapeHtml(release.versionName)} (build ${escapeHtml(String(release.versionCode))}) · ${formatBytes(release.sizeBytes)}</span>
+          <span class="detail-download-meta">Version ${escapeHtml(rel.versionName)} · ${escapeHtml(rel.minOs || '')}</span>
         </div>
       </section>
 
-      <section class="detail-stats">
-        <div class="stat-box">
-          <div class="stat-label">Latest Version</div>
-          <div class="stat-val">v${escapeHtml(release.versionName)}</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">File Size</div>
-          <div class="stat-val">${formatBytes(release.sizeBytes)}</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Compatibility</div>
-          <div class="stat-val">${escapeHtml(release.minOs || 'Any')}</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Released</div>
-          <div class="stat-val">${escapeHtml(release.releasedAt || 'Recent')}</div>
-        </div>
-      </section>
-
-      <div class="detail-grid">
+      <div class="detail-body">
         <div>
-          <section class="panel">
-            <h2>What's New</h2>
-            <p>${escapeHtml(release.releaseNotes || 'Latest release available for download.')}</p>
-          </section>
-
-          <section class="panel">
-            <h2>About this app</h2>
+          <section class="detail-section">
+            <h2>About</h2>
             <p>${escapeHtml(app.description || app.tagline)}</p>
             ${app.highlights?.length ? `<ul class="feature-list">${app.highlights.map((h) => `<li>${escapeHtml(h)}</li>`).join('')}</ul>` : ''}
           </section>
 
-          ${release.changelog?.length ? `
-            <section class="panel">
-              <h2>Version History</h2>
-              ${release.changelog.map((c) => `
-                <div class="changelog-item">
-                  <div class="changelog-head">
-                    <span>v${escapeHtml(c.versionName)} (build ${escapeHtml(String(c.versionCode))})</span>
-                    <span class="mono">${escapeHtml(c.date)}</span>
-                  </div>
-                  <p>${escapeHtml(c.notes)}</p>
-                </div>
-              `).join('')}
+          ${rel.releaseNotes ? `
+            <section class="detail-section">
+              <h2>What's new in ${escapeHtml(rel.versionName)}</h2>
+              <p>${escapeHtml(rel.releaseNotes)}</p>
             </section>
           ` : ''}
         </div>
 
         <aside>
-          <section class="panel">
-            <h2>App Info &amp; Verification</h2>
-            <div class="kv-row"><span class="kv-key">Package ID</span><span class="mono">${escapeHtml(app.id)}</span></div>
-            <div class="kv-row"><span class="kv-key">Developer</span><span>${escapeHtml(app.developer)}</span></div>
-            <div class="kv-row"><span class="kv-key">Platform</span><span>${escapeHtml(PLATFORM_LABELS[selectedPlatform] || selectedPlatform)}</span></div>
-            <div class="kv-row"><span class="kv-key">Version Code</span><span class="mono">${escapeHtml(String(release.versionCode))}</span></div>
-            ${app.website ? `<div class="kv-row"><span class="kv-key">Website</span><a href="${escapeHtml(app.website)}" target="_blank" rel="noopener">${escapeHtml(app.website.replace(/^https?:\/\//, ''))}</a></div>` : ''}
-            ${release.sha256 ? `
-              <div style="margin-top:14px;">
-                <div style="display:flex;justify-content:space-between;align-items:center;">
-                  <span class="stat-label">SHA-256 Checksum</span>
-                  <button type="button" class="btn btn-ghost btn-sm" id="copyShaBtn">Copy</button>
+          <section class="detail-section">
+            <h2>Details</h2>
+            <div class="info-list">
+              <div class="info-row"><span class="info-key">Version</span><span>${escapeHtml(rel.versionName)} (${escapeHtml(String(rel.versionCode))})</span></div>
+              ${sizeStr ? `<div class="info-row"><span class="info-key">Size</span><span>${sizeStr}</span></div>` : ''}
+              ${rel.minOs ? `<div class="info-row"><span class="info-key">Requires</span><span>${escapeHtml(rel.minOs)}</span></div>` : ''}
+              ${rel.releasedAt ? `<div class="info-row"><span class="info-key">Updated</span><span>${escapeHtml(rel.releasedAt)}</span></div>` : ''}
+              <div class="info-row"><span class="info-key">Package</span><span class="mono">${escapeHtml(app.id)}</span></div>
+              ${app.website ? `<div class="info-row"><span class="info-key">Website</span><a href="${escapeHtml(app.website)}" target="_blank" rel="noopener">${escapeHtml(app.website.replace(/^https?:\/\//, ''))}</a></div>` : ''}
+            </div>
+            ${rel.sha256 ? `
+              <div class="sha-wrap">
+                <div class="sha-head">
+                  <span>SHA-256</span>
+                  <button type="button" class="icon-btn" id="copyShaBtn" style="height:26px;padding:0 8px;font-size:12px;">Copy</button>
                 </div>
-                <div class="hash-box" id="shaValue">${escapeHtml(release.sha256)}</div>
+                <div class="sha-code">${escapeHtml(rel.sha256)}</div>
               </div>
             ` : ''}
-          </section>
-
-          <section class="panel">
-            <h2>Remote Update API</h2>
-            <p>Apps check this endpoint for Play Store-style updates:</p>
-            <div class="hash-box">${escapeHtml(updateEndpoint)}</div>
           </section>
         </aside>
       </div>
@@ -284,10 +227,10 @@ async function renderAppDetail() {
     });
 
     const copyBtn = document.getElementById('copyShaBtn');
-    if (copyBtn && release.sha256) {
+    if (copyBtn && rel.sha256) {
       copyBtn.addEventListener('click', async () => {
-        await navigator.clipboard.writeText(release.sha256);
-        copyBtn.textContent = 'Copied!';
+        await navigator.clipboard.writeText(rel.sha256);
+        copyBtn.textContent = 'Copied';
         setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1500);
       });
     }
