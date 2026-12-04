@@ -1,0 +1,10 @@
+{
+  "name": "axes-store",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Axes Store — Official app store & remote update backend for ZainAxes apps and tools.",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  }
+}
