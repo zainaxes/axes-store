@@ -89,8 +89,10 @@ export function handleCheckUpdate(url) {
 
 async function serveAppPage(request, env, slug) {
   const app = findApp(slug);
-  const assetUrl = new URL('/app.html', request.url);
-  const assetResponse = await env.ASSETS.fetch(new Request(assetUrl, request));
+  let assetResponse = await env.ASSETS.fetch(new Request(new URL('/app', request.url)));
+  if (!assetResponse.ok) {
+    assetResponse = await env.ASSETS.fetch(new Request(new URL('/app.html', request.url)));
+  }
 
   if (!assetResponse.ok) {
     return assetResponse;
